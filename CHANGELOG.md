@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-03
+
 ### Added
 - **`i18n.routes_enabled` route switch** (`I18N_ROUTES_ENABLED`, default on) for the extension's
   HTTP routes (the `/i18n` locale, translation, missing, import and export endpoints). Switching it
