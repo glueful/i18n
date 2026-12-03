@@ -193,7 +193,7 @@ while existing rows can still increment their hit count.
 | `missing_rate_limit_seconds` | `60` | Per-key re-record window (per-request state; see above). |
 | `missing_max_rows` | `10000` | Maximum missing-key rows; existing rows can still increment. |
 | `db_overrides_catalogs` | `true` | DB translations win over file catalogs per key. |
-| `routes_enabled` | `true` | Register the `/i18n` HTTP routes. |
+| `routes_enabled` | `env('I18N_ROUTES_ENABLED', true)` | Route switch for the `/i18n` HTTP routes. Set `false` to register none of them (services stay available), e.g. when the host mounts its own API. Part of the cached route table's signature, so flipping it rebuilds the table. |
 
 The first stored locale is forced to enabled/default. Once a stored default
 exists, the repository rejects updates that would clear or disable the only
@@ -203,7 +203,7 @@ default locale.
 
 All routes are mounted under `/i18n`, require `auth`, and are gated by the
 `i18n_permission` middleware (see "Permissions"). Disable the whole surface
-with `i18n.routes_enabled = false`.
+with `I18N_ROUTES_ENABLED=false` (`i18n.routes_enabled`).
 
 | Method | Path | Permission | Purpose |
 | --- | --- | --- | --- |

@@ -35,6 +35,18 @@ use Glueful\Permissions\Catalog\Permission;
 
 final class I18nServiceProvider extends ServiceProvider
 {
+    /**
+     * The route switch routes/ gates on: `config key => default`, matching config/i18n.php.
+     * A switch (not `if (config(...))` around loadRoutesFrom()) puts the value in the cached route
+     * table's signature, so flipping it in config or `.env` rebuilds the table instead of serving
+     * stale routes.
+     *
+     * @var array<string, bool>
+     */
+    public const ROUTE_SWITCHES = [
+        'i18n.routes_enabled' => true,
+    ];
+
     private static ?string $cachedVersion = null;
 
     /**
@@ -124,15 +136,17 @@ final class I18nServiceProvider extends ServiceProvider
     public function register(ApplicationContext $context): void
     {
         $this->mergeConfig('i18n', require __DIR__ . '/../config/i18n.php');
+        foreach (self::ROUTE_SWITCHES as $key => $default) {
+            $this->declareRouteSwitch($key, $default);
+        }
     }
 
     public function boot(ApplicationContext $context): void
     {
         // Migrations are declared by the composer manifest (extra.glueful.migrations).
         $this->discoverCommands('Glueful\\Extensions\\I18n\\Console', __DIR__ . '/Console');
-        if ((bool) \config($context, 'i18n.routes_enabled', true)) {
-            $this->loadRoutesFrom(__DIR__ . '/../routes/routes.php');
-        }
+        // routes/routes.php gates itself on the `i18n.routes_enabled` route switch.
+        $this->loadRoutesFrom(__DIR__ . '/../routes/routes.php');
     }
 
     public function permissions(): array
